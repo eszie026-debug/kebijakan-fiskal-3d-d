@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kebijakan Fiskal - Presentasi Interaktif Komprehensif</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        #webgl-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2.5rem 3.5rem;
+        }
+
+        .interactive {
+            pointer-events: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 0.85rem;
+            letter-spacing: 0.25em;
+            font-weight: 600;
+            text-transform: uppercase;
+            line-height: 1.4;
+        }
+
+        .logo span {
+            display: block;
+            color: #888;
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+        }
+
+        .nav-item {
+            color: #888;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            text-decoration: none;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: #fff;
+        }
+
+        .content-container {
+            max-width: 720px;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 70vh;
+        }
+
+        /* Kotak Transparan Tipis Glassmorphism */
+        .glass-box {
+            background: rgba(10, 10, 10, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+
+        /* Custom Scrollbar Minimalis */
+        .glass-box::-webkit-scrollbar {
+            width: 5px;
+        }
+        .glass-box::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+        }
+        .glass-box::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+        }
+        .glass-box::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            font-weight: 400;
+            line-height: 1.15;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9), 0 0 5px rgba(0, 0, 0, 0.8);
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #aaa;
+            margin-bottom: 0.5rem;
+            display: block;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        .info-list {
+            list-style: none;
+        }
+
+        .info-list li {
+            font-size: 0.98rem;
+            color: #f0f0f0;
+            line-height: 1.75;
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 1.2rem;
+        }
+
+        .info-list li:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .info-list li strong, strong {
+            color: #ffffff;
+            font-weight: 700;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+        }
+
+        .info-list li > strong:first-child {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-size: 1.1rem;
+        }
+
+        /* Card Grid untuk Tampilan Khusus */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 1.2rem;
+            margin-top: 1rem;
+        }
+
+        .card {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 1.4rem;
+            border-radius: 12px;
+            backdrop-filter: blur(2px);
+        }
+
+        .card-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            margin-bottom: 0.4rem;
+            color: #fff;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        .card-desc {
+            font-size: 0.92rem;
+            color: #e0e0e0;
+            line-height: 1.65;
+            font-weight: 300;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Style Khusus Kartu Profil Pembuat */
+        .creator-profile {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .avatar-container {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: #ffffff;
+            flex-shrink: 0;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.15);
+        }
+
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .creator-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .creator-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 0.4rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+        }
+
+        .creator-tag {
+            font-size: 0.9rem;
+            color: #d1d5db;
+            letter-spacing: 0.05em;
+            line-height: 1.6;
+            font-weight: 400;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+        }
+
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 0.75rem 1.8rem;
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .slide-counter {
+            font-size: 0.85rem;
+            letter-spacing: 0.25em;
+            color: #888;
+            margin-left: 0.5rem;
+        }
+
+        .hint {
+            font-size: 0.7rem;
+            color: #777;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(15px);
+            z-index: 10;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .modal-content {
+            background: rgba(15, 15, 15, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 3rem;
+            max-width: 650px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border-radius: 16px;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.8rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #777;
+        }
+
+        .close-btn:hover { color: #fff; }
+
+        @media (max-width: 900px) {
+            .ui-layer { padding: 1.8rem; }
+            .title { font-size: 2.2rem; }
+            .glass-box { padding: 1.5rem; max-height: 60vh; }
+            .hint { display: none; }
+            .creator-profile { flex-direction: column; text-align: center; gap: 1rem; }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+    <div id="webgl-container"></div>
+
+    <div class="ui-layer">
+        <header class="interactive">
+            <div class="logo">
+                EKONOMI / FISKAL
+                <span>STRUKTUR & ANALISIS APBN</span>
+            </div>
+            <div class="nav-links">
+                <a href="#" class="nav-item active" onclick="goToSlide(0)">SLIDE VIEW</a>
+                <a href="#" class="nav-item" onclick="openModal('macroModal')">KEBIJAKAN MAKRO</a>
+                <a href="#" class="nav-item" onclick="openModal('summaryModal')">RINGKASAN</a>
+            </div>
+        </header>
+
+        <main class="content-container interactive" id="slide-content">
+            <!-- Content Injected Dynamically -->
+        </main>
+
+        <footer class="interactive">
+            <div class="controls">
+                <button class="btn" id="prevBtn" onclick="prevSlide(event)">BACK</button>
+                <button class="btn" id="nextBtn" onclick="nextSlide(event)">NEXT</button>
+                <span class="slide-counter"><strong id="current-num" style="color: #fff;">01</strong> / 10</span>
+            </div>
+            <div class="hint">[ GULIR KOTAK UNTUK MEMBACA / TEKAN NEXT ]</div>
+        </footer>
+    </div>
+
+    <!-- Modal Kebijakan Makro -->
+    <div class="modal interactive" id="macroModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('macroModal')">&times;</span>
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 1rem; font-weight: 400;">Kerangka Kebijakan Makroekonomi</h2>
+            <p style="color: #aaa; line-height: 1.7; font-size: 0.95rem; margin-bottom: 1.5rem; font-weight: 300;">
+                Perekonomian suatu negara dikelola secara terintegrasi melalui dua instrumen utama makroekonomi untuk memicu pertumbuhan dan stabilitas nasional:
+            </p>
+            <ul style="color: #ccc; font-size: 0.92rem; line-height: 1.8; padding-left: 1rem; font-weight: 300;">
+                <li style="margin-bottom: 1rem;"><strong style="color: #fff;">1. Kebijakan Fiskal:</strong> Dikelola secara administratif oleh Kementerian Keuangan melalui penerimaan pajak, pengelolaan utang, dan pengalokasian Belanja Negara (APBN). Fokus pada pembangunan fisik, kesejahteraan sosial, dan iklim investasi.</li>
+                <li><strong style="color: #fff;">2. Kebijakan Moneter:</strong> Dikelola independen oleh Bank Sentral (Bank Indonesia) melalui intervensi suku bunga (BI-Rate), rasio cadangan wajib minimum, dan operasi pasar terbuka untuk mengendalikan tingkat inflasi serta nilai tukar mata uang.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modal Ringkasan (Eksklusif dari Tombol Ringkasan) -->
+    <div class="modal interactive" id="summaryModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('summaryModal')">&times;</span>
+            <span class="subtitle">Kesimpulan Singkat</span>
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 1.5rem; font-weight: 400;">Rangkuman Eksekutif Kebijakan Fiskal</h2>
+            <ul style="color: #ccc; font-size: 0.92rem; line-height: 1.8; padding-left: 1rem; font-weight: 300;">
+                <li style="margin-bottom: 1.2rem;"><strong style="color: #fff; display: block; font-size: 1.05rem; margin-bottom: 0.2rem;">Pilar Utama Perekonomian Bangsa</strong> Kebijakan fiskal bukan sekadar hitungan angka pendapatan dan belanja, melainkan kemudi utama arah pembangunan suatu negara.</li>
+                <li style="margin-bottom: 1.2rem;"><strong style="color: #fff; display: block; font-size: 1.05rem; margin-bottom: 0.2rem;">Adaptif Terhadap Kondisi Ekonomi</strong> APBN bersikap fleksibel: sanggup berekspansi saat Krisis/Resesi demi melindungi rakyat, dan berkontraksi saat terjadi Inflasi.</li>
+                <li><strong style="color: #fff; display: block; font-size: 1.05rem; margin-bottom: 0.2rem;">Tujuan Akhir Kesejahteraan</strong> Seluruh kombinasi instrumen pajak dan belanja bermuara pada penciptaan keadilan sosial, pengurangan kemiskinan, serta pertumbuhan berkelanjutan.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const slidesData = [
+            {
+                subtitle: "Konsep Dasar",
+                title: "Pengertian Kebijakan Fiskal",
+                type: "list",
+                items: [
+                    "<strong>Definisi & Konsep Utama</strong> Kebijakan fiskal adalah kumpulan strategi dan tindakan pemerintah dalam mengatur instrumen pendapatan (pajak dan non-pajak) serta pengeluaran (belanja negara) demi mempengaruhi roda perekonomian makro secara terarah.",
+                    "<strong>Otoritas & Pengelolaan APBN</strong> Diatur secara resmi oleh Pemerintah pusat melalui Kementerian Keuangan. Pelaksanaannya dikunci di dalam kerangka Anggaran Pendapatan dan Belanja Negara (APBN) yang disahkan setiap tahun bersama DPR.",
+                    "<strong>Fungsi Esensial Makroekonomi</strong> Berperan penting sebagai alat koreksi terhadap kegagalan pasar, menjaga pertumbuhan output riil, menciptakan stabilitas kestabilan tingkat harga, serta meredam gejolak ekonomi domestik maupun luar negeri."
+                ]
+            },
+            {
+                subtitle: "Arah Strategis",
+                title: "Tujuan Utama Kebijakan Fiskal",
+                type: "grid",
+                items: [
+                    { title: "1. Mendorong Pertumbuhan Ekonomi", desc: "Mengalokasikan dana publik pada infrastruktur produktif, riset, dan teknologi untuk meningkatkan kapasitas produksi jangka panjang dan PDB nasional." },
+                    { title: "2. Memperluas Lapangan Kerja", desc: "Membuka kesempatan kerja luas melalui pengeluaran modal negara, proyek fisik padat karya, serta memicu pertumbuhan iklim dunia usaha." },
+                    { title: "3. Mengendalikan Inflasi & Stabilitas Harga", desc: "Mencegah peningkatan harga barang pokok secara tidak wajar melalui penyesuaian tarif pajak, pengelolaan efisiensi belanja, dan penyaluran subsidi tepat sasaran." },
+                    { title: "4. Redistribusi Pendapatan & Keadilan", desc: "Mengurangi kesenjangan ekonomi (rasio gini) dengan mengambil pemungutan pajak secara progresif dari golongan mampu dan menyalurkannya sebagai Bantuan Sosial (Bansos) bagi masyarakat miskin." }
+                ]
+            },
+            {
+                subtitle: "Dampak Konkrit",
+                title: "Manfaat Nyata Kebijakan Fiskal",
+                type: "list",
+                items: [
+                    "<strong>Sebagai Stabilitas Sektor Riil (Automatic Stabilizer)</strong> Kebijakan fiskal berfungsi meredam kejutan (<strong>shock absorber</strong>) saat terjadi resesi ekonomi atau krisis global, sehingga konsumsi masyarakat tidak turun drastis.",
+                    "<strong>Penyediaan Barang dan Fasilitas Publik</strong> Membiayai pembangunan fasilitas umum skala besar seperti jalan tol, pelabuhan, jaringan listrik nasional, sekolah negeri, hingga rumah sakit daerah.",
+                    "<strong>Pemberian Insentif Investasi & Dunia Usaha</strong> Menarik investor domestik dan asing melalui kebijakan <strong>Tax Holiday</strong>, <strong>Tax Allowance</strong>, atau pengurangan beban bea masuk untuk sektor industri strategis nasional."
+                ]
+            },
+            {
+                subtitle: "Strategi Stimulus",
+                title: "Kebijakan Fiskal Ekspansif",
+                type: "list",
+                items: [
+                    "<strong>Kondisi Diterapkan</strong> Diterapkan saat perekonomian mengalami periode kelesuan (<strong>slowdown</strong>), ancaman resesi, atau ketika tingkat pengangguran melonjak tinggi.",
+                    "<strong>Langkah / Operasi Kebijakan</strong> Pemerintah akan secara aktif menurunkan tarif pajak (agar uang beredar di masyarakat meningkat) serta meningkatkan belanja pengeluaran negara pada proyek fisik dan Bansos.",
+                    "<strong>Mekanisme Dampak Makro</strong> Penurunan pajak dan kenaikan belanja menaikkan daya beli (<strong>disposable income</strong>), memicu permintaan agregat pasar (<strong>aggregate demand</strong>), dan mendorong industri berproduksi kembali."
+                ]
+            },
+            {
+                subtitle: "Pengendalian Inflasi",
+                title: "Kebijakan Fiskal Kontraktif",
+                type: "list",
+                items: [
+                    "<strong>Kondisi Diterapkan</strong> Diterapkan ketika perekonomian melaju terlalu kencang (<strong>overheating</strong>) yang ditandai oleh laju inflasi melonjak dan gelembung harga barang/jasa.",
+                    "<strong>Langkah / Operasi Kebijakan</strong> Pemerintah mengambil keputusan menaikkan pajak pendapatan/penjualan serta menekan pengeluaran belanja negara (efisiensi dan penundaan proyek).",
+                    "<strong>Mekanisme Dampak Makro</strong> Kenaikan pajak dan pemotongan anggaran belanja menahan tingkat konsumsi masyarakat, menyedot kelebihan uang beredar, sehingga inflasi terkontrol stabil."
+                ]
+            },
+            {
+                subtitle: "Keseimbangan Finansial",
+                title: "Jenis Postur Anggaran Negara",
+                type: "grid",
+                items: [
+                    { title: "Anggaran Defisit (Penerimaan < Belanja)", desc: "Pemerintah sengaja belanja lebih besar dibanding pendapatan. Cocok untuk negara berkembang guna mempercepat pembangunan infrastruktur lewat instrumen pembiayaan utang aman." },
+                    { title: "Anggaran Surplus (Penerimaan > Belanja)", desc: "Pendapatan negara melebihi pengeluaran belanja. Kebijakan ini efektif menahan laju inflasi ekstrim serta melunasi kewajiban utang masa lalu." },
+                    { title: "Anggaran Seimbang (Penerimaan = Belanja)", desc: "Besarnya pendapatan tepat sama dengan belanja pengeluaran. Menjaga kedisiplinan APBN tanpa perlunya menambah utang baru." }
+                ]
+            },
+            {
+                subtitle: "Komponen Komprehensif",
+                title: "Instrumen Utama APBN",
+                type: "grid",
+                items: [
+                    { title: "1. Perpajakan (Taxation)", desc: "Sumber Pendapatan Utama: Pajak Penghasilan (PPh), Pajak Pertambahan Nilai (PPN), PBB, serta Bea/Cukai atas barang tertentu." },
+                    { title: "2. Pengeluaran Belanja Negara", desc: "Belanja Pegawai (Gaji ASN), Belanja Barang, Belanja Modal (Infrastruktur), Transfer ke Daerah (TKD), serta dana Desa." },
+                    { title: "3. Subsidi & Pembiayaan Utang", desc: "Penyaluran subsidi energi/non-energi serta penerbitan Surat Berharga Negara (SBN/Sukuk) untuk pembiayaan pembangunan." }
+                ]
+            },
+            {
+                subtitle: "Perbandingan Makro",
+                title: "Fiskal vs Moneter: Komparasi Utama",
+                type: "list",
+                items: [
+                    "<strong>Perbedaan Pengelola & Pelaksana</strong> Kebijakan Fiskal dipegang langsung oleh Pemerintah (Pusat/Kemenkeu), sedangkan Kebijakan Moneter diatur secara mandiri oleh Bank Sentral (Bank Indonesia).",
+                    "<strong>Perbedaan Alat / Instrumen Kerja</strong> Fiskal menggunakan instrumen Tarif Pajak dan Pengeluaran APBN, sedangkan Moneter menggunakan Tingkat Suku Bunga Acuan, Operasi Pasar Terbuka, dan Giro Wajib Minimum (GWM).",
+                    "<strong>Sinergi Kebijakan (Policy Mix)</strong> Kedua kebijakan harus diselaraskan. Fiskal mendorong sektor riil dan pembangunan, sementara Moneter menjaga pasokan likuiditas dan nilai rupiah tetap stabil."
+                ]
+            },
+            {
+                subtitle: "Realita Dinamis",
+                title: "Tantangan Utama Pengelolaan Fiskal",
+                type: "list",
+                items: [
+                    "<strong>Gejolak Komoditas & Ketidakpastian Global</strong> Fluktuasi harga minyak mentah dan bahan baku dunia secara langsung dapat mengganggu target penerimaan pajak dan menaikkan beban subsidi APBN.",
+                    "<strong>Kebocoran & Ketepatan Sasaran Subsidi</strong> Pembenahan database penyaluran subsidi (listrik, LPG, Bansos) agar benar-benar dinikmati oleh masyarakat kelas bawah secara transparan.",
+                    "<strong>Rasio Perpajakan & Batas Aman Utang</strong> Menjaga <strong>Tax Ratio</strong> agar tetap optimal sambil memastikan rasio utang pemerintah berada dalam batas aman undang-undang (di bawah 60% PDB)."
+                ]
+            },
+            {
+                subtitle: "Profil Penulis & Kreator",
+                title: "Tentang Pembuat Presentasi",
+                type: "creator",
+                name: "Alfina Rodhiyatan Mardhiyah",
+                bio: "Calon CEO No. 1 di Dunia & Teman Dekat Elon Musk",
+                image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='%23ffffff'/><path d='M100,22 C73,22 51,44 51,71 C51,85 57,98 66,106 C46,118 32,140 32,166 C32,185 36,195 40,200 L160,200 C164,195 168,185 168,166 C168,140 154,118 134,106 C143,98 149,85 149,71 C149,44 127,22 100,22 Z M53,101 C47,93 43,83 43,71 C43,40 68,15 100,15 C132,15 157,40 157,71 C157,83 153,93 147,101 C144,93 138,86 130,80 C138,71 140,58 133,48 C126,38 114,35 103,38 C102,37 101,36 100,36 C99,36 98,37 97,38 C86,35 74,38 67,48 C60,58 62,71 70,80 C62,86 56,93 53,101 Z' fill='%23000000'/></svg>"
+            }
+        ];
+
+        let currentSlide = 0;
+
+        function renderSlide(index) {
+            const data = slidesData[index];
+            const container = document.getElementById('slide-content');
+            document.getElementById('current-num').innerText = String(index + 1).padStart(2, '0');
+
+            if (data.type === "creator") {
+                container.innerHTML = `
+                    <div class="glass-box">
+                        <span class="subtitle">${data.subtitle}</span>
+                        <h1 class="title">${data.title}</h1>
+                        <div class="creator-profile">
+                            <div class="avatar-container">
+                                <img src="${data.image}" alt="Anonymous Profile" class="avatar-img">
+                            </div>
+                            <div class="creator-details">
+                                <h2 class="creator-name">${data.name}</h2>
+                                <p class="creator-tag">✨ ${data.bio}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (data.type === "grid") {
+                container.innerHTML = `
+                    <div class="glass-box">
+                        <span class="subtitle">${data.subtitle}</span>
+                        <h1 class="title">${data.title}</h1>
+                        <div class="cards-grid">
+                            ${data.items.map(item => `
+                                <div class="card">
+                                    <div class="card-num">${item.title}</div>
+                                    <div class="card-desc">${item.desc}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="glass-box">
+                        <span class="subtitle">${data.subtitle}</span>
+                        <h1 class="title">${data.title}</h1>
+                        <ul class="info-list">
+                            ${data.items.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            update3DShape(index);
+        }
+
+        function nextSlide(event) {
+            if (event) event.stopPropagation();
+            currentSlide = (currentSlide + 1) % slidesData.length;
+            renderSlide(currentSlide);
+        }
+
+        function prevSlide(event) {
+            if (event) event.stopPropagation();
+            currentSlide = (currentSlide - 1 + slidesData.length) % slidesData.length;
+            renderSlide(currentSlide);
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            renderSlide(currentSlide);
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        // Controls Keyboard
+        window.addEventListener('keydown', (e) => {
+            if (e.code === "Space" || e.code === "ArrowRight") nextSlide();
+            if (e.code === "ArrowLeft") prevSlide();
+            if (e.code === "Escape") {
+                closeModal('macroModal');
+                closeModal('summaryModal');
+            }
+        });
+
+        // --- THREE.JS 3D SCENE ---
+        const container3d = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 6;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container3d.appendChild(renderer.domElement);
+
+        const geometry = new THREE.IcosahedronGeometry(1.8, 1);
+        const wireframe = new THREE.WireframeGeometry(geometry);
+        const line = new THREE.LineSegments(wireframe);
+        line.material.color.setHex(0xffffff);
+        line.material.transparent = true;
+        line.material.opacity = 0.6;
+
+        const ringGeo = new THREE.RingGeometry(2.3, 2.31, 64);
+        const ringMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25 });
+        const ring = new THREE.LineLoop(ringGeo, ringMat);
+
+        const group3D = new THREE.Group();
+        group3D.add(line);
+        group3D.add(ring);
+        scene.add(group3D);
+
+        function update3DShape(index) {
+            line.rotation.x += 0.3;
+            line.rotation.y += 0.3;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            group3D.rotation.x += 0.0015;
+            group3D.rotation.y += 0.0025;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            if (window.innerWidth < 900) {
+                group3D.position.set(0, 0, 0);
+                group3D.scale.set(0.65, 0.65, 0.65);
+            } else {
+                group3D.position.set(1.8, 0, 0);
+                group3D.scale.set(1, 1, 1);
+            }
+        });
+
+        renderSlide(0);
+        window.dispatchEvent(new Event('resize'));
+    </script>
+</body>
+</html>
